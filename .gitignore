@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+data/
+*.egg-info/
+.ipynb_checkpoints/
+.DS_Store
+
+# Per-epoch training checkpoints (used for crash/disconnect resume) — large,
+# not needed for grading, and not portable between machines/GPU counts.
+results/ddp_fsdp/checkpoints/
+results/parameter_server/checkpoints/

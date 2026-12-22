@@ -1,0 +1,15 @@
+# Core deep learning stack. Colab/Kaggle already ship a working torch+CUDA
+# install — do NOT pip install torch there, it will downgrade/break CUDA.
+# Only install this file as-is on your own VM/laptop (CPU-only is fine for
+# the Parameter Server experiment; DDP/FSDP need a CUDA GPU, i.e. Colab/Kaggle).
+torch>=2.3,<2.9
+torchvision>=0.18,<0.24
+
+# Benchmarking / plotting / report generation
+pandas>=2.0
+matplotlib>=3.7
+numpy>=1.24
+
+# Only needed if you regenerate the IEEE PDF from the LaTeX source instead of
+# submitting the Markdown draft directly:
+# (install via your OS package manager, not pip: e.g. `sudo apt install texlive-full`)
