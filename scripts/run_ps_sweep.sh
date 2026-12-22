@@ -20,6 +20,11 @@ set -uo pipefail
 NUM_WORKERS="${NUM_WORKERS:-4}"
 EPOCHS="${EPOCHS:-20}"
 BATCH_SIZE="${BATCH_SIZE:-64}"
+# On Colab, point this at a mounted Drive path (e.g.
+# /content/drive/MyDrive/pdc_checkpoints) so checkpoints survive a full
+# session reset with zero extra sync code — the notebook's Drive-mount cell
+# sets this env var for you automatically.
+CHECKPOINT_DIR="${CHECKPOINT_DIR:-./results/parameter_server/checkpoints}"
 MODELS=("resnet50" "densenet121" "vgg16")
 STALENESS_VALUES=(0 1 2 4 8)
 RESULTS_CSV="./results/parameter_server/ps_results.csv"
@@ -42,7 +47,7 @@ for model in "${MODELS[@]}"; do
   else
     python -m src.parameter_server.run_ps_experiment \
       --model "${model}" --mode sync --num-workers "${NUM_WORKERS}" \
-      --epochs "${EPOCHS}" --batch-size "${BATCH_SIZE}" --resume \
+      --epochs "${EPOCHS}" --batch-size "${BATCH_SIZE}" --checkpoint-dir "${CHECKPOINT_DIR}" --resume \
       || echo "FAILED (continuing sweep): sync | model=${model}"
   fi
 
@@ -51,7 +56,7 @@ for model in "${MODELS[@]}"; do
   else
     python -m src.parameter_server.run_ps_experiment \
       --model "${model}" --mode async --num-workers "${NUM_WORKERS}" \
-      --epochs "${EPOCHS}" --batch-size "${BATCH_SIZE}" --resume \
+      --epochs "${EPOCHS}" --batch-size "${BATCH_SIZE}" --checkpoint-dir "${CHECKPOINT_DIR}" --resume \
       || echo "FAILED (continuing sweep): async | model=${model}"
   fi
 
@@ -63,7 +68,7 @@ for model in "${MODELS[@]}"; do
     echo "---- staleness_bounded | model=${model} | max_staleness=${k} ----"
     python -m src.parameter_server.run_ps_experiment \
       --model "${model}" --mode staleness_bounded --num-workers "${NUM_WORKERS}" \
-      --epochs "${EPOCHS}" --batch-size "${BATCH_SIZE}" --max-staleness "${k}" --resume \
+      --epochs "${EPOCHS}" --batch-size "${BATCH_SIZE}" --max-staleness "${k}" --checkpoint-dir "${CHECKPOINT_DIR}" --resume \
       || echo "FAILED (continuing sweep): staleness_bounded | model=${model} | max_staleness=${k}"
   done
 done
